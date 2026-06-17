@@ -1,0 +1,12 @@
+fastapi>=0.110.0
+uvicorn>=0.28.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+crewai>=0.30.0
+mem0ai>=0.0.4
+python-dotenv>=1.0.1
+langchain-huggingface>=0.0.1
+ollama>=0.3.0
+crewai-tools
+tavily-python
+litellm
