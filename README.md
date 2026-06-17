@@ -1,4 +1,4 @@
-<![CDATA[# 🛡️ AegisNexus — 云边异构多智能体研报系统
+# 🛡️ AegisNexus — 云边异构多智能体研报系统
 
 > **极致隐私保护 × 极限算力融合 × FinOps 成本优化**
 >
@@ -15,48 +15,48 @@ AegisNexus 是一个**云边协同的多智能体（Multi-Agent）商业研报�
 
 ### 🎯 核心解决的问题
 
-- **隐私困境**：传统 AI 研报方案要求将用户偏好和敏感数据全部上传至云端，存在数据泄露风险
-- **算力困境**：纯本地部署受限于设备性能，无法调用大参数模型进行深度推理
-- **成本困境**：全量使用商业 API（GPT-4 等）成本高昂，不适合个人或小团队高频使用
+- **隐私困境**：传统 AI 研报方案要求将用户偏好和敏感数据全部上传至云端，存在数据泄露风险。
+- **算力困境**：纯本地部署受限于设备性能，无法调用大参数模型进行深度推理。
+- **成本困境**：全量使用商业 API（GPT-4 等）成本高昂，不适合个人或小团队高频使用。
 
 ### 💡 AegisNexus 的解决方案
 
 采用 **"云边异构"** 架构 —— 将任务按敏感程度智能分配：
 
 | 执行位置 | Agent 角色 | 模型 | 职责 |
-|---------|-----------|------|------|
+| :--- | :--- | :--- | :--- |
 | ☁️ 云端 | 情报专员 | Llama-3.1-8B | 联网搜索 + 事实提炼 |
 | ☁️ 云端 | 产业分析师 | Llama-3.1-70B | 商业逻辑推演 + 交叉验证 |
 | 🏠 本地 | 首席主编 | Gemma 4 (Ollama) | 用户偏好注入 + 隐私排版 |
 
-> **敏感数据（用户偏好、阅读习惯）始终留在本地，绝不上云。**
+> ⚠️ **安全承诺**：敏感数据（用户偏好、阅读习惯）始终留在本地数据库，绝不上云。
 
 ---
 
 ## 🏗️ 系统架构
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
-│                    Streamlit 前端 (app.py)                    │
-│              用户身份 / 偏好注入 / 研报可视化渲染               │
+│                    Streamlit 前端 (app.py)                   │
+│              用户身份 / 偏好注入 / 研报可视化渲染              │
 └────────────────────────┬────────────────────────────────────┘
                          │ HTTP POST /api/v1/research
                          ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                FastAPI 后端 (src/main.py)                     │
-│         请求校验 → 记忆提取 → 流水线调度 → 出口强校验          │
-│                                                              │
-│  ┌──────────────┐    ┌────────────────────────────────────┐  │
-│  │ Mem0 记忆引擎 │    │     CrewAI Sequential Pipeline     │  │
-│  │              │    │                                    │  │
-│  │  ChromaDB    │    │  Agent 1 ──► Agent 2 ──► Agent 3   │  │
-│  │  (本地向量库) │    │  情报专员    分析师      主编       │  │
-│  │              │    │  Llama-8B   Llama-70B   Gemma 4    │  │
-│  │  Ollama LLM  │    │  ☁️ Cloud    ☁️ Cloud    🏠 Local   │  │
-│  │  (本地推理)   │    │                                    │  │
-│  └──────────────┘    └────────────────────────────────────┘  │
-│                                                              │
-│              Pydantic 强校验契约 (schemas/)                    │
+│                FastAPI 后端 (src/main.py)                    │
+│         请求校验 → 记忆提取 → 流水线调度 → 出口强校验         │
+│                                                             │
+│  ┌──────────────┐    ┌────────────────────────────────────┐ │
+│  │ Mem0 记忆引擎 │    │     CrewAI Sequential Pipeline     │ │
+│  │              │    │                                    │ │
+│  │  ChromaDB    │    │  Agent 1 ──► Agent 2 ──► Agent 3   │ │
+│  │  (本地向量库) │    │  情报专员    分析师      主编       │ │
+│  │              │    │  Llama-8B   Llama-70B   Gemma 4    │ │
+│  │  Ollama LLM  │    │  ☁️ Cloud    ☁️ Cloud    🏠 Local   │ │
+│  │  (本地推理)   │    │                                    │ │
+│  └──────────────┘    └────────────────────────────────────┘ │
+│                                                             │
+│              Pydantic 强校验契约 (schemas/)                   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -65,23 +65,23 @@ AegisNexus 是一个**云边协同的多智能体（Multi-Agent）商业研报�
 ## 🛠️ 技术栈
 
 | 层级 | 技术 | 用途 |
-|------|------|------|
+| :--- | :--- | :--- |
 | **前端** | Streamlit | 交互式研报可视化中控台 |
 | **后端** | FastAPI + Uvicorn | RESTful API 服务，异步线程池调度 |
 | **多智能体编排** | CrewAI | 三 Agent 顺序流水线，任务链上下文传递 |
 | **联网搜索** | Tavily Search API | 实时全网检索，过滤噪音 |
-| **云端推理** | HuggingFace Inference Providers + LiteLLM | Llama-3.1-8B / 70B 云端推理路由 |
+| **云端推理** | HuggingFace Inference + LiteLLM | Llama-3.1-8B / 70B 云端推理路由 |
 | **本地推理** | Ollama (Gemma 4) | 端侧隐私排版，16GB 内存友好 |
 | **记忆系统** | Mem0 + ChromaDB | 用户偏好向量化存储，毫秒级检索 |
-| **向量化** | sentence-transformers/all-MiniLM-L6-v2 | 本地轻量级 Embedding 模型 |
+| **向量化** | sentence-transformers | 本地轻量级 Embedding 模型 (all-MiniLM-L6-v2) |
 | **数据契约** | Pydantic v2 | 入口请求校验 + 出口响应强制类型约束 |
-| **配置管理** | pydantic-settings + dotenv | 环境变量集中管理，敏感信息隔离 |
+| **配置管理** | pydantic-settings | 环境变量集中管理，敏感信息隔离 |
 
 ---
 
 ## 📂 项目结构
 
-```
+```text
 AegisNexus/
 ├── app.py                      # Streamlit 前端入口
 ├── requirements.txt            # Python 依赖清单
@@ -150,7 +150,7 @@ cp .env.example .env
 # 编辑 .env 填入你的 API Keys
 ```
 
-`.env` 文件格式：
+`.env` 文件格式样例：
 
 ```env
 TAVILY_API_KEY="tvly-your-tavily-api-key"
@@ -178,7 +178,7 @@ streamlit run app.py
 
 ## 🔄 工作流程
 
-```
+```text
 用户输入主题（如"英伟达供应链风险"）
        │
        ▼
@@ -208,22 +208,26 @@ Streamlit 精美渲染交付
 ## ✨ 项目亮点
 
 ### 🔐 隐私优先的云边分离架构
-- 用户偏好、阅读习惯等敏感数据**100% 本地存储**（ChromaDB + SQLite）
-- 记忆归纳和最终排版使用**本地 Ollama 模型**，物理断网级隐私保护
-- 仅将脱敏的公开主题发送至云端进行搜索和分析
+
+- 用户偏好、阅读习惯等敏感数据 **100% 本地存储**（ChromaDB + SQLite）。
+- 记忆归纳和最终排版使用**本地 Ollama 模型**，物理断网级隐私保护。
+- 仅将脱敏的公开主题发送至云端进行搜索和分析。
 
 ### 🧠 带记忆的个性化体验
-- 基于 Mem0 实现**跨会话持久记忆**，用户偏好自动积累
-- 每次调研自动注入历史偏好约束，研报风格随用户使用逐渐个性化
+
+- 基于 Mem0 实现**跨会话持久记忆**，用户偏好自动积累。
+- 每次调研自动注入历史偏好约束，研报风格随用户使用逐渐个性化。
 
 ### 💰 FinOps 极致成本优化
-- 云端模型使用 HuggingFace **免费** Inference Providers（Llama 开源模型）
-- 本地推理使用 Ollama **零成本** 运行 Gemma 4
-- 整体方案 API 调用费用趋近于 **$0**
+
+- 云端模型使用 HuggingFace **免费** Inference Providers（Llama 开源模型）。
+- 本地推理使用 Ollama **零成本**运行 Gemma 4。
+- 整体方案 API 调用费用趋近于 **$0**。
 
 ### 🔗 强类型契约驱动开发
-- 入口（`ResearchRequest`）和出口（`ResearchResponse`）均使用 Pydantic v2 强制校验
-- 避免 LLM 输出格式漂移导致的前端崩溃
+
+- 入口（`ResearchRequest`）和出口（`ResearchResponse`）均使用 Pydantic v2 强制校验。
+- 避免 LLM 输出格式漂移导致的前端崩溃。
 
 ---
 
@@ -233,7 +237,7 @@ Streamlit 精美渲染交付
 
 ### `POST /api/v1/research`
 
-**请求体：**
+**请求体 (Request Body)：**
 
 ```json
 {
@@ -243,7 +247,7 @@ Streamlit 精美渲染交付
 }
 ```
 
-**响应体：**
+**响应体 (Response Body)：**
 
 ```json
 {
@@ -258,19 +262,18 @@ Streamlit 精美渲染交付
 
 ## ⚠️ 注意事项
 
-- HuggingFace 免费额度有月度限制，如耗尽可切换至 [Groq](https://console.groq.com)（免费）
-- 首次运行需下载 `sentence-transformers/all-MiniLM-L6-v2` 模型（约 90MB，自动下载）
-- 确保 Ollama 服务在启动后端前已运行（`ollama serve`）
+- HuggingFace 免费额度有月度限制，如耗尽可切换至 [Groq](https://console.groq.com)（免费）。
+- 首次运行需下载 `sentence-transformers/all-MiniLM-L6-v2` 模型（约 90MB，系统会自动触发下载）。
+- 确保 Ollama 服务在启动后端前已运行（`ollama serve`）。
 
 ---
 
 ## 📜 License
 
-MIT License
+本项目基于 MIT License 开源。
 
 ---
 
 <p align="center">
   <b>AegisNexus</b> — 让每一台 Mac 都成为你的私人研报工厂 🏭
 </p>
-
